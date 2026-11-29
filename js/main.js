@@ -210,6 +210,11 @@ function renderCart() {
   const wrap = document.getElementById("cartItems");
   const countEl = document.getElementById("cartCount");
   const totalEl = document.getElementById("cartTotal");
+  const checkoutBtn = document.getElementById("checkoutBtn");
+  // An enabled checkout button on an empty cart is a dead end: the click
+  // handler just returns, so a keyboard/screen-reader user gets no signal
+  // that nothing will happen. Disable it until something is in the cart.
+  if (checkoutBtn) checkoutBtn.disabled = !cart.length;
   const count = cart.reduce((s, c) => s + c.qty, 0);
   if (countEl) {
     countEl.textContent = count;
