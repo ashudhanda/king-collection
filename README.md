@@ -41,7 +41,7 @@ Har product ki 4 images, naming EXACT ye honi chahiye:
 - **WhatsApp number**: `js/main.js` me sabse upar `WHATSAPP_NUMBER` change karo (country code ke saath, bina `+` ke, e.g. `919876543210`)
 - **Products/prices**: `js/products.js` me edit karo — naam, price, MRP, description, sizes
 - **Brand name**: HTML files me `KING COLLECTION` find & replace karo
-- **Accent color**: `css/style.css` me `--accent: #c6f527` change karo
+- **Accent color**: `css/style.css` me `--accent: #d4af37` change karo
 
 ## 🌓 Theme toggle
 
