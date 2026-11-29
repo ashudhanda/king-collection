@@ -422,10 +422,16 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   background: var(--surface);
   border-left: 1px solid var(--border);
   transform: translateX(102%);
-  transition: transform 0.4s cubic-bezier(0.77, 0, 0.18, 1);
+  /* Off-canvas is not off-limits: transform alone leaves the drawer's
+     buttons in the Tab order while it is closed, so a keyboard user can
+     tab into an invisible cart. Hide it until it opens — the visibility
+     flip is delayed until the slide-out finishes, so it never blinks away
+     mid-animation. */
+  visibility: hidden;
+  transition: transform 0.4s cubic-bezier(0.77, 0, 0.18, 1), visibility 0s 0.4s;
   display: flex; flex-direction: column;
 }
-.cart-drawer.open { transform: none; }
+.cart-drawer.open { transform: none; visibility: visible; transition: transform 0.4s cubic-bezier(0.77, 0, 0.18, 1), visibility 0s 0s; }
 .cart-head {
   display: flex; justify-content: space-between; align-items: center;
   padding: 18px 20px; border-bottom: 1px solid var(--border);
