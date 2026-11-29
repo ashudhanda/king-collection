@@ -416,6 +416,19 @@ if (shopGrid) {
       renderGrid(b.dataset.filter);
     });
   });
+  // A ?tag= link opened a tagged shelf (e.g. "New Drop"), so that nav item
+  // is the current section — not "Shop", which shop.html marks current
+  // statically. Only re-mark when the tag actually has a nav entry; a
+  // bogus ?tag= leaves the static marker alone.
+  if (tag) {
+    const tagLinks = [...document.querySelectorAll(".nav-links a, .mobile-menu a")].filter((a) =>
+      (a.getAttribute("href") || "").includes(`tag=${encodeURIComponent(tag)}`)
+    );
+    if (tagLinks.length) {
+      document.querySelectorAll(".nav-links a[aria-current], .mobile-menu a[aria-current]").forEach((a) => a.removeAttribute("aria-current"));
+      tagLinks.forEach((a) => a.setAttribute("aria-current", "page"));
+    }
+  }
   renderGrid(active);
 }
 
