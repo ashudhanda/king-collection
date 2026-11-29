@@ -538,7 +538,10 @@ if (newsForm) {
   // onsubmit showed an alert and gave no on-page feedback.
   newsForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    newsForm.innerHTML = `<p class="news-ok" role="status">You're in! 🎉 New drops, straight to your inbox.</p>`;
+    newsForm.innerHTML = `<p class="news-ok" role="status" tabindex="-1">You're in! 🎉 New drops, straight to your inbox.</p>`;
+    // The submit button just disappeared with the form, so keyboard focus
+    // would drop to <body> — move it onto the confirmation instead.
+    newsForm.querySelector(".news-ok").focus();
   });
 }
 
