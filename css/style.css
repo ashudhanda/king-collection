@@ -80,6 +80,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 22px; letter-spacing: 1px; text-transform: uppercase;
 }
 .logo span { color: var(--accent-ink); }
+/* The logo image used to carry this inline in every page's header/footer —
+   one rule here keeps the three pages in step. */
+.logo img { height: 32px; width: 32px; border-radius: 50%; vertical-align: -9px; margin-right: 8px; }
 
 .nav-links { display: flex; gap: 30px; }
 .nav-links a {
@@ -185,6 +188,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .btn-ghost:hover { border-color: var(--text); transform: translateY(-2px); }
 .btn-wa { background: #25d366; color: #06250f; }
 .btn-wa:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37, 211, 102, 0.32); }
+/* A disabled button (e.g. checkout on an empty cart) must not look tappable. */
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:disabled:hover { transform: none; box-shadow: none; }
 
 /* ---------- PLACEHOLDER (missing images) ---------- */
 .ph-wrap { position: relative; }
@@ -294,7 +300,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .cat-label { position: relative; z-index: 3; color: #fff; }
 .cat-label h3 { font-family: var(--font-display); font-size: 26px; text-transform: uppercase; letter-spacing: 0.5px; }
-.cat-label span { color: #d4af37; font-size: 14px; font-weight: 600; }
+.cat-label span { color: var(--accent); font-size: 14px; font-weight: 600; }
 
 /* ---------- BANNER ---------- */
 .banner {
