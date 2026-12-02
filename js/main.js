@@ -88,7 +88,7 @@ document.body.insertAdjacentHTML(
   "beforeend",
   `
   <div class="cart-overlay" id="cartOverlay"></div>
-  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-label="Shopping cart">
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
     <div class="cart-head">
       <h3 id="cartTitle">Your Cart</h3>
       <button class="icon-btn" id="cartClose" aria-label="Close cart">✕</button>
@@ -115,6 +115,10 @@ document.querySelectorAll("[data-wa-link]").forEach((a) => {
 
 const cartDrawer = document.getElementById("cartDrawer");
 const cartOverlay = document.getElementById("cartOverlay");
+
+// Announce cart-count changes to screen readers — set once here, not in
+// renderCart, which re-runs on every cart change.
+document.getElementById("cartCount")?.setAttribute("aria-live", "polite");
 
 // Focus returns to whatever opened the cart (an Add to Cart button, the
 // cart icon) — always sending it to the cart button made a keyboard user
@@ -218,7 +222,6 @@ function renderCart() {
   const count = cart.reduce((s, c) => s + c.qty, 0);
   if (countEl) {
     countEl.textContent = count;
-    countEl.setAttribute("aria-live", "polite"); // Screen readers announce cart changes.
     // A "0" badge is noise — hide it until something is actually in the cart.
     countEl.style.display = count ? "" : "none";
   }
