@@ -81,6 +81,20 @@ if (burger && mobileMenu) {
       document.body.style.overflow = "";
     })
   );
+  // Resizing from mobile to desktop hides the menu via CSS, but the close
+  // path above never runs — body overflow stays "hidden" and the page
+  // can't scroll. Close it for real when the desktop breakpoint is crossed
+  // (unless the cart drawer is open, which owns the scroll lock then).
+  const desktopMQ = window.matchMedia("(min-width: 961px)");
+  desktopMQ.addEventListener("change", () => {
+    if (!desktopMQ.matches) return;
+    mobileMenu.classList.remove("open");
+    burger.classList.remove("open");
+    setBurgerState(false);
+    if (!document.getElementById("cartDrawer")?.classList.contains("open")) {
+      document.body.style.overflow = "";
+    }
+  });
 }
 
 /* ==================== CART DRAWER (injected) ==================== */
