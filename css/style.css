@@ -248,6 +248,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   gap: 22px;
   overflow-x: auto; padding-bottom: 16px;
   scroll-snap-type: x mandatory;
+  /* The ::-webkit-scrollbar rules below only cover Chromium/Safari —
+     Firefox would otherwise show its default thick scrollbar here. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 .h-scroll > * { scroll-snap-align: start; }
 .h-scroll::-webkit-scrollbar { height: 6px; }
