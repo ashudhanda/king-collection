@@ -53,6 +53,7 @@ Navbar me right side ☀️/🌙 button — dark ↔ light. User ki choice local
 - **Cart**: cart items live in `localStorage` (`kingcollection_cart`) and survive reloads. Corrupted or hand-edited entries are dropped/validated on load, so a bad value can't break the cart or the total. Entries for products removed from the catalog are dropped too, so a stale cart can never show a blank row or a dead checkout.
 - **Checkout**: no payment gateway — the cart builds an order message and opens WhatsApp to the number in `WHATSAPP_NUMBER` (`js/main.js`, top of file).
 - **Missing images**: a failed image hides itself and its frame becomes a labelled placeholder, so the layout never shows a broken-image icon.
+- **Product cards**: hovering a card cycles through its 4 images (one per second). The other images preload once per card, and the cycle stops if the card is removed mid-hover.
 - **Accessibility**: the cart drawer moves focus inside when it opens, traps Tab while open, and closes on Escape; the burger and theme buttons announce their current state.
 
 ## 📦 Features
