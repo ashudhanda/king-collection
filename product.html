@@ -45,9 +45,13 @@
     <div class="product-layout">
       <div class="gallery">
         <div class="gallery-main ph-wrap" id="galleryMain" data-label="Product image">
-          <img id="mainImg" alt="Product image">
+          <!-- Default src = product 1, the same fallback main.js uses when
+               ?id= is missing — the gallery shows something even before JS
+               runs, instead of an empty frame. -->
+          <img id="mainImg" src="images/products/1-front.jpg" alt="Product image">
         </div>
         <div class="thumbs" id="thumbs"></div>
+        <noscript><p class="cart-empty">Please enable JavaScript to switch gallery images and pick a size.</p></noscript>
       </div>
       <div class="p-info">
         <p class="crumb"><a href="shop.html">Shop</a> / <span id="crumbName"></span></p>
