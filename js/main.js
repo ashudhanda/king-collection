@@ -526,10 +526,14 @@ if (productPage) {
     if (!reduceMotion && window.gsap) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
   }
 
+  // "View image 1" says nothing about which angle it is — name the view
+  // (front / back / model-front / model-back) so a screen reader user can
+  // pick the angle they want instead of tapping through all four.
+  const viewLabel = (name) => name.split("-").slice(1).join(" ") || "product";
   thumbs.innerHTML = p.images
     .map(
       (name, i) => `
-    <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${name}" data-label="${name}" aria-label="View image ${i + 1}" aria-current="${i === 0 ? "true" : "false"}">
+    <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${name}" data-label="${name}" aria-label="View ${viewLabel(name)} image" aria-current="${i === 0 ? "true" : "false"}">
       <img src="${imgSrc(name)}" alt="" loading="lazy" onerror="imgFail(this)">
     </button>`
     )
