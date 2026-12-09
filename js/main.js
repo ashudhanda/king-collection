@@ -229,6 +229,28 @@ function renderCart() {
   const countEl = document.getElementById("cartCount");
   const totalEl = document.getElementById("cartTotal");
   const checkoutBtn = document.getElementById("checkoutBtn");
+  // Rebuilding the list below destroys the focused control on every
+  // quantity tap / remove, dropping keyboard focus to <body> — remember
+  // which control had focus so it can be put back on its replacement.
+  const focusedControl = wrap.contains(document.activeElement) ? document.activeElement : null;
+  const focusKey = !focusedControl
+    ? null
+    : focusedControl.dataset.qty !== undefined
+      ? `qty:${focusedControl.dataset.i}:${focusedControl.dataset.qty}`
+      : focusedControl.dataset.remove !== undefined
+        ? `remove:${focusedControl.dataset.remove}`
+        : null;
+  // The row is gone (last item removed, or quantity tapped to zero) — land
+  // on the close button instead of dropping focus to <body>.
+  const restoreCartFocus = () => {
+    if (!focusKey) return;
+    const [kind, idx, dir] = focusKey.split(":");
+    const el =
+      kind === "qty"
+        ? wrap.querySelector(`[data-qty="${dir}"][data-i="${idx}"]`)
+        : wrap.querySelector(`[data-remove="${idx}"]`);
+    (el || document.getElementById("cartClose"))?.focus();
+  };
   // An enabled checkout button on an empty cart is a dead end: the click
   // handler just returns, so a keyboard/screen-reader user gets no signal
   // that nothing will happen. Disable it until something is in the cart.
@@ -243,6 +265,7 @@ function renderCart() {
   if (!cart.length) {
     wrap.innerHTML = `<p class="cart-empty">Cart khali hai 👀<br>Kuch heat add karo!</p>`;
     totalEl.textContent = fmt(0);
+    restoreCartFocus();
     return;
   }
 
@@ -288,6 +311,7 @@ function renderCart() {
       saveCart();
     })
   );
+  restoreCartFocus();
 }
 
 document.getElementById("checkoutBtn").addEventListener("click", () => {
