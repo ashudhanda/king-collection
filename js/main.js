@@ -454,6 +454,12 @@ if (shopGrid) {
       });
       b.classList.add("active");
       b.setAttribute("aria-pressed", "true");
+      // A ?tag= shelf had moved aria-current onto the tag's nav link;
+      // picking a category makes "Shop" the current section again — move
+      // it back, or a screen reader keeps announcing "New Drop" while
+      // viewing a category shelf.
+      document.querySelectorAll(".nav-links a[aria-current], .mobile-menu a[aria-current]").forEach((a) => a.removeAttribute("aria-current"));
+      document.querySelectorAll('.nav-links a[href="shop.html"], .mobile-menu a[href="shop.html"]').forEach((a) => a.setAttribute("aria-current", "page"));
       renderGrid(b.dataset.filter);
     });
   });
