@@ -54,7 +54,8 @@ Navbar me right side ☀️/🌙 button — dark ↔ light. User ki choice local
 - **Checkout**: no payment gateway — the cart builds an order message and opens WhatsApp to the number in `WHATSAPP_NUMBER` (`js/main.js`, top of file).
 - **Missing images**: a failed image hides itself and its frame becomes a labelled placeholder, so the layout never shows a broken-image icon.
 - **Product cards**: hovering a card cycles through its 4 images (one per second). The other images preload once per card, and the cycle stops if the card is removed mid-hover.
-- **Accessibility**: the cart drawer moves focus inside when it opens, traps Tab while open, and closes on Escape; the burger and theme buttons announce their current state.
+- **Accessibility**: the cart drawer moves focus inside when it opens, traps Tab while open, and closes on Escape; the burger and theme buttons announce their current state. Quantity/remove taps keep keyboard focus on the matching control after the cart list re-renders (or on the close button if that row is gone). Gallery thumbnails are labelled by view (front / back / model-front / model-back), and picking a category from a tagged shelf moves the nav's current-page marker back to Shop.
+- **Shop filters**: a `?cat=` or `?tag=` that matches nothing is dropped from the URL, so the address bar always describes the shelf on screen.
 
 ## 📦 Features
 
