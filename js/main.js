@@ -439,7 +439,25 @@ if (shopGrid) {
 
   const btns = document.querySelectorAll(".filter-btn");
   const validCats = [...btns].map((b) => b.dataset.filter);
-  if (!validCats.includes(active)) active = "all";
+  // A bogus ?cat= / ?tag= used to stay in the URL while the grid silently
+  // showed "All" / "No products match this filter" — drop the params that
+  // match nothing so the URL describes the shelf actually on screen.
+  let paramsChanged = false;
+  if (!validCats.includes(active)) {
+    active = "all";
+    paramsChanged = true;
+  }
+  if (tag && !PRODUCTS.some((p) => p.tag === tag)) {
+    tag = "";
+    paramsChanged = true;
+  }
+  if (paramsChanged) {
+    const q = new URLSearchParams();
+    if (active !== "all") q.set("cat", active);
+    if (tag) q.set("tag", tag);
+    const qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : ""));
+  }
 
   btns.forEach((b) => {
     const isActive = !tag && b.dataset.filter === active;
