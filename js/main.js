@@ -141,7 +141,10 @@ let cartOpener = null;
 function openCart(open) {
   cartDrawer.classList.toggle("open", open);
   cartOverlay.classList.toggle("open", open);
-  document.body.style.overflow = open ? "hidden" : "";
+  // The cart button sits in the nav above the fullscreen mobile menu, so
+  // the cart can open (and close) while that menu is still open behind it
+  // — closing the cart must not release the menu's scroll lock.
+  document.body.style.overflow = open || mobileMenu?.classList.contains("open") ? "hidden" : "";
   // Keyboard users: move focus into the drawer when it opens (so Tab stays
   // in the cart) and back to the opener when it closes.
   if (open) {
