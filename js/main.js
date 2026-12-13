@@ -167,6 +167,9 @@ document.addEventListener("keydown", (e) => {
     burger.classList.remove("open");
     setBurgerState(false);
     document.body.style.overflow = "";
+    // Focus was on a menu link that just became visibility:hidden, so it
+    // would drop to <body> — put it back on the burger that opened it.
+    burger.focus();
   }
 });
 
