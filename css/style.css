@@ -522,6 +522,10 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 /* ---------- REDUCED MOTION ---------- */
 @media (prefers-reduced-motion: reduce) {
+  /* The 0.01ms rule below would still run the marquee once — a jump to
+     the -50% end state and back. Stop it outright; the duplicated track
+     text reads fine standing still. */
+  .marquee-track { animation: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
