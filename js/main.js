@@ -202,11 +202,23 @@ try {
   // A product removed from the catalog since the cart was saved would
   // otherwise render a blank row (renderCart maps it to ""), inflate the
   // badge count, and — if every entry is stale — make checkout silently do
-  // nothing (no order lines). Drop those entries now and persist the
-  // cleaned cart so they don't come back on the next load.
-  const purged = cart.filter((c) => PRODUCTS.some((p) => p.id === c.id));
-  if (purged.length !== cart.length) {
-    cart = purged;
+  // nothing (no order lines). The size needs the same check: it is printed
+  // into the cart row's HTML and sent in the WhatsApp order, so a stored
+  // size the product doesn't come in (hand-edited, or sizes changed since)
+  // would inject markup into the drawer and order a size that can't be
+  // fulfilled. Duplicate rows for one id+size (also only possible from a
+  // hand-edited cart) merge into one row, matching what addToCart builds.
+  // Persist the cleaned cart so dropped entries don't come back next load.
+  const cleaned = [];
+  for (const c of cart) {
+    const p = PRODUCTS.find((x) => x.id === c.id);
+    if (!p || !p.sizes.includes(c.size)) continue;
+    const existing = cleaned.find((x) => x.id === c.id && x.size === c.size);
+    if (existing) existing.qty += c.qty;
+    else cleaned.push({ ...c });
+  }
+  if (JSON.stringify(cleaned) !== JSON.stringify(cart)) {
+    cart = cleaned;
     safeSetItem("kingcollection_cart", JSON.stringify(cart));
   }
 } catch (e) { cart = []; }
