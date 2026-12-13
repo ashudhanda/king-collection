@@ -393,6 +393,10 @@ function attachCardCycler(scope) {
       img.src = imgSrc(names[i]);
     };
     card.addEventListener("mouseenter", () => {
+      // The hero/gallery/scroll-reveal animations all honour reduced
+      // motion; the hover cycler swapping the photo every second is the
+      // same kind of motion, so it stays off (and skips the preloads).
+      if (reduceMotion) return;
       // Baaki images preload, taki swap smooth ho — once per card, not on
       // every hover.
       if (!card.dataset.preloaded) {
