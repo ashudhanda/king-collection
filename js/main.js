@@ -516,8 +516,16 @@ if (shopGrid) {
 /* ==================== PRODUCT PAGE ==================== */
 const productPage = document.getElementById("productPage");
 if (productPage) {
-  const id = +(new URLSearchParams(location.search).get("id") || 1);
-  const p = PRODUCTS.find((x) => x.id === id) || PRODUCTS[0];
+  const rawId = new URLSearchParams(location.search).get("id");
+  const found = PRODUCTS.find((x) => x.id === +(rawId || 1));
+  const p = found || PRODUCTS[0];
+  // A bogus ?id= (999, abc) silently showed the first product while the
+  // URL still named the bogus id — sharing that link sent the next person
+  // to a different product than the sender saw named. Rewrite it to the
+  // product actually on screen, like the shop page does for ?cat=/?tag=.
+  if (rawId !== null && !found) {
+    history.replaceState(null, "", `${location.pathname}?id=${p.id}`);
+  }
   let selectedSize = p.sizes[1] || p.sizes[0];
 
   document.title = `${p.name} — KING COLLECTION`;
