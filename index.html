@@ -153,16 +153,17 @@
           <ul>
             <li><a href="#about">Shipping</a></li>
             <li><a href="#about">Returns</a></li>
-            <li><a href="https://wa.me/919814137851" target="_blank" rel="noopener" data-wa-link>Contact</a></li>
+            <li><a href="https://wa.me/919814137851" target="_blank" rel="noopener" data-wa-link aria-label="Contact on WhatsApp (opens in new tab)">Contact</a></li>
           </ul>
         </div>
         <div>
           <h5>Stay in the loop</h5>
           <form class="news-form" id="newsForm">
-            <input type="email" placeholder="Your email" required aria-label="Email">
+            <input type="email" name="email" autocomplete="email" placeholder="Your email" required aria-label="Email">
             <button class="btn btn-accent" type="submit">Join</button>
           </form>
-          <div class="socials"><a href="https://instagram.com/king_collection_asr" target="_blank" rel="noopener" aria-label="Instagram">Instagram — 26K+ Followers</a></div>
+          <div class="socials"><!-- aria-label must carry the visible text too: a bare "Instagram" hid the follower count from screen readers. -->
+            <a href="https://instagram.com/king_collection_asr" target="_blank" rel="noopener" aria-label="Instagram — 26K+ followers (opens in new tab)">Instagram — 26K+ Followers</a></div>
         </div>
       </div>
       <div class="foot-note">
