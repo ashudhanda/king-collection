@@ -67,6 +67,28 @@ Navbar me right side ☀️/🌙 button — dark ↔ light. User ki choice local
 - Scroll-reveal animations (skipped under `prefers-reduced-motion`)
 - Image missing ho toh graceful placeholder
 
+## 🗂️ Project structure
+
+```
+king-collection/
+├── index.html          # Home — hero, featured drops, categories
+├── shop.html           # Full collection + category/tag filters
+├── product.html        # Product page — gallery, sizes, WhatsApp order
+├── css/
+│   └── style.css       # Saari styling (dark/light theme variables ke saath)
+├── js/
+│   ├── boot.js         # <head> me chalta hai — theme restore + imgFail()
+│   ├── products.js     # Product catalog (naam, price, sizes yahi edit karo)
+│   └── main.js         # Theme toggle, cart, rendering, animations
+└── images/
+    ├── hero.jpg, lookbook.jpg, logo.png
+    └── products/       # Har product ki 4 images (upar naming dekho)
+```
+
+## 📜 License
+
+MIT — details `LICENSE` file me hai.
+
 ## 🌐 Deploy (FREE)
 
 1. GitHub pe repo banao, code push karo
