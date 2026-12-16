@@ -582,21 +582,26 @@ if (productPage) {
   const mainWrap = document.getElementById("galleryMain");
   const thumbs = document.getElementById("thumbs");
 
+  // "View image 1" says nothing about which angle it is — name the view
+  // (front / back / model-front / model-back) so a screen reader user can
+  // pick the angle they want instead of tapping through all four. Defined
+  // before setMain, which uses it for the main image's alt text.
+  const viewLabel = (name) => name.split("-").slice(1).join(" ") || "product";
+
   function setMain(name) {
     mainWrap.classList.remove("ph");
     mainWrap.dataset.label = name + ".jpg";
     mainImg.style.display = "";
     mainImg.src = imgSrc(name);
+    // Name the angle on screen, not just the product: after switching to
+    // the back view a screen reader otherwise still hears the front view.
+    mainImg.alt = `${p.name} — ${viewLabel(name)} view`;
     mainImg.onerror = () => imgFail(mainImg);
     // The hero animation already respects reduced motion; the gallery swap
     // should too — a zoom/fade on every thumbnail tap is the same problem.
     if (!reduceMotion && window.gsap) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
   }
 
-  // "View image 1" says nothing about which angle it is — name the view
-  // (front / back / model-front / model-back) so a screen reader user can
-  // pick the angle they want instead of tapping through all four.
-  const viewLabel = (name) => name.split("-").slice(1).join(" ") || "product";
   thumbs.innerHTML = p.images
     .map(
       (name, i) => `
@@ -617,8 +622,7 @@ if (productPage) {
       setMain(t.dataset.name);
     })
   );
-  setMain(p.images[0]);
-  mainImg.alt = p.name; // Screen readers get the product name, not the generic "Product image".
+  setMain(p.images[0]); // Also sets the alt text (product + view), replacing the generic "Product image".
 
   // Sizes
   const sizesEl = document.getElementById("sizes");
