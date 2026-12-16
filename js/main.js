@@ -15,6 +15,15 @@ function safeSetItem(key, value) {
   try { localStorage.setItem(key, value); } catch (e) { /* storage blocked; session-only */ }
 }
 
+// history.replaceState throws on file:// in some browsers (opaque origin),
+// and the README's no-server path is literally double-clicking the HTML
+// file — an unguarded call in the shop filter handler killed the handler
+// before renderGrid ran, so the filters looked dead. The URL tidy-up is
+// cosmetic; never let it break the page.
+function safeReplaceState(url) {
+  try { history.replaceState(null, "", url); } catch (e) { /* file:// — URL stays as-is */ }
+}
+
 // Declared up here (not in the animations block below) because setMain in
 // the product-page section runs before that block and needs it too.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -478,7 +487,7 @@ if (shopGrid) {
     if (active !== "all") q.set("cat", active);
     if (tag) q.set("tag", tag);
     const qs = q.toString();
-    history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : ""));
+    safeReplaceState(location.pathname + (qs ? `?${qs}` : ""));
   }
 
   btns.forEach((b) => {
@@ -487,7 +496,7 @@ if (shopGrid) {
     b.setAttribute("aria-pressed", String(isActive));
     b.addEventListener("click", () => {
       tag = ""; // A category pick replaces the tag filter; the URL follows.
-      history.replaceState(null, "", b.dataset.filter === "all" ? location.pathname : `${location.pathname}?cat=${b.dataset.filter}`);
+      safeReplaceState(b.dataset.filter === "all" ? location.pathname : `${location.pathname}?cat=${b.dataset.filter}`);
       btns.forEach((x) => {
         x.classList.remove("active");
         x.setAttribute("aria-pressed", "false");
@@ -530,7 +539,7 @@ if (productPage) {
   // to a different product than the sender saw named. Rewrite it to the
   // product actually on screen, like the shop page does for ?cat=/?tag=.
   if (rawId !== null && !found) {
-    history.replaceState(null, "", `${location.pathname}?id=${p.id}`);
+    safeReplaceState(`${location.pathname}?id=${p.id}`);
   }
   let selectedSize = p.sizes[1] || p.sizes[0];
 
