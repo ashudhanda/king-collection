@@ -249,6 +249,11 @@ function saveCart() {
 }
 
 function addToCart(id, size) {
+  // Validate against the catalog before touching the cart: an unknown id
+  // or a size the product doesn't come in would render as a blank row now
+  // and only get cleaned up on the next page load.
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p || !p.sizes.includes(size)) return;
   const found = cart.find((c) => c.id === id && c.size === size);
   if (found) found.qty += 1;
   else cart.push({ id, size, qty: 1 });
