@@ -48,7 +48,7 @@
           <!-- Default src = product 1, the same fallback main.js uses when
                ?id= is missing — the gallery shows something even before JS
                runs, instead of an empty frame. -->
-          <img id="mainImg" src="images/products/1-front.jpg" alt="Product image">
+          <img id="mainImg" src="images/products/1-front.jpg" alt="Product image" onerror="imgFail(this)">
         </div>
         <div class="thumbs" id="thumbs"></div>
         <noscript><p class="cart-empty">Please enable JavaScript to switch gallery images and pick a size.</p></noscript>
@@ -66,7 +66,9 @@
         <div class="sizes" id="sizes"></div>
         <div class="p-actions">
           <button class="btn btn-accent" id="addBtn">Add to Cart</button>
-          <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Order on WhatsApp</a>
+          <!-- Real wa.me href as the no-JS fallback (main.js rewrites it with the
+               product + selected size); a bare "#" opened a blank tab. -->
+          <a class="btn btn-wa" id="waBtn" href="https://wa.me/919814137851" target="_blank" rel="noopener">Order on WhatsApp</a>
         </div>
         <div class="accordions">
           <details class="acc" open>
@@ -103,7 +105,7 @@
     <div class="container">
       <div class="foot-note">
         <span>© 2026 KING COLLECTION. All rights reserved.</span>
-        <span>📍 Chamrang Road, Near SBI ATM, Amritsar</span>
+        <span><span aria-hidden="true">📍</span> Chamrang Road, Near SBI ATM, Amritsar</span>
       </div>
     </div>
   </footer>
