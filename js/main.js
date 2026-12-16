@@ -33,6 +33,11 @@ const fmt = (n) => {
   return "\u20b9" + (Number.isFinite(v) ? v : 0).toLocaleString("en-IN");
 };
 const imgSrc = (name) => `images/products/${name}.jpg`;
+// Product names/tags/sizes are owner-edited in products.js and interpolated
+// into innerHTML + attributes below: a quote or < in a name (e.g. a tee
+// called 'Men\'s "Vintage" Tee') would break the alt attribute or inject
+// markup. Escape every catalog string that lands in HTML.
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // A zero/missing MRP (or price >= MRP) used to print NaN% / negative discounts.
 const offPct = (p) => {
   if (!p.mrp || p.mrp <= 0 || p.price >= p.mrp) return 0;
@@ -304,16 +309,16 @@ function renderCart() {
       total += p.price * c.qty;
       return `
       <div class="cart-item">
-        <div class="ci-img ph-wrap" data-label="${p.name}">
-          <img src="${imgSrc(p.images[0])}" alt="${p.name}" onerror="imgFail(this)">
+        <div class="ci-img ph-wrap" data-label="${esc(p.name)}">
+          <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" onerror="imgFail(this)">
         </div>
         <div>
-          <h4>${p.name}</h4>
-          <p class="ci-meta">Size: ${c.size} · ${fmt(p.price)}</p>
+          <h4>${esc(p.name)}</h4>
+          <p class="ci-meta">Size: ${esc(c.size)} · ${fmt(p.price)}</p>
           <div class="qty-row">
-            <button class="qty-btn" data-qty="-1" data-i="${i}" aria-label="Decrease quantity of ${p.name}">−</button>
+            <button class="qty-btn" data-qty="-1" data-i="${i}" aria-label="Decrease quantity of ${esc(p.name)}">−</button>
             <span>${c.qty}</span>
-            <button class="qty-btn" data-qty="1" data-i="${i}" aria-label="Increase quantity of ${p.name}">+</button>
+            <button class="qty-btn" data-qty="1" data-i="${i}" aria-label="Increase quantity of ${esc(p.name)}">+</button>
           </div>
         </div>
         <button class="ci-remove" data-remove="${i}">Remove</button>
@@ -369,13 +374,13 @@ function productCard(p) {
   // discount exists.
   const hasDiscount = p.mrp > p.price;
   return `
-  <a class="card" href="product.html?id=${p.id}" data-images="${p.images.join(',')}">
-    <div class="card-img ph-wrap" data-label="${p.images[0]}.jpg">
-      <img src="${imgSrc(p.images[0])}" alt="${p.name}" loading="lazy" onerror="imgFail(this)">
-      <span class="tag">${p.tag}</span>
+  <a class="card" href="product.html?id=${p.id}" data-images="${esc(p.images.join(','))}">
+    <div class="card-img ph-wrap" data-label="${esc(p.images[0])}.jpg">
+      <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">
+      <span class="tag">${esc(p.tag)}</span>
     </div>
     <div class="card-info">
-      <h4>${p.name}</h4>
+      <h4>${esc(p.name)}</h4>
       <div class="price-row">
         <span class="price">${fmt(p.price)}</span>
         ${hasDiscount ? `<s class="mrp">${fmt(p.mrp)}</s>` : ""}
@@ -590,7 +595,7 @@ if (productPage) {
   thumbs.innerHTML = p.images
     .map(
       (name, i) => `
-    <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${name}" data-label="${name}" aria-label="View ${viewLabel(name)} image" aria-current="${i === 0 ? "true" : "false"}">
+    <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${esc(name)}" data-label="${esc(name)}" aria-label="View ${esc(viewLabel(name))} image" aria-current="${i === 0 ? "true" : "false"}">
       <img src="${imgSrc(name)}" alt="" loading="lazy" onerror="imgFail(this)">
     </button>`
     )
@@ -617,7 +622,7 @@ if (productPage) {
   sizesEl.setAttribute("role", "group");
   sizesEl.setAttribute("aria-label", "Select size");
   sizesEl.innerHTML = p.sizes
-    .map((s) => `<button class="size-btn${s === selectedSize ? " active" : ""}" data-size="${s}" aria-pressed="${s === selectedSize}">${s}</button>`)
+    .map((s) => `<button class="size-btn${s === selectedSize ? " active" : ""}" data-size="${esc(s)}" aria-pressed="${s === selectedSize}">${esc(s)}</button>`)
     .join("");
   const waBtn = document.getElementById("waBtn");
   const updateWaBtn = () =>
