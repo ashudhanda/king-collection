@@ -109,3 +109,22 @@ const PRODUCTS = [
     sizes: ["S", "M", "L", "XL", "XXL"]
   }
 ];
+
+// Catalog sanity check — the catalog above is hand-edited, and the failure
+// modes are silent: a duplicate id makes two products share one product
+// page and cart identity, an empty sizes list leaves the product page
+// with no size to pick (and addToCart rejects every size), an empty
+// images list breaks the card/gallery src, and a non-positive price
+// renders as ₹0. Warn in the console so a bad edit is obvious the first
+// time the page loads, instead of surfacing as a broken shop later.
+(function validateCatalog() {
+  const seen = new Set();
+  PRODUCTS.forEach((p) => {
+    if (seen.has(p.id)) console.warn(`[catalog] Duplicate product id ${p.id} ("${p.name}") — ids must be unique.`);
+    seen.add(p.id);
+    if (!Array.isArray(p.sizes) || !p.sizes.length) console.warn(`[catalog] Product ${p.id} ("${p.name}") has no sizes — it can never be added to the cart.`);
+    if (!Array.isArray(p.images) || !p.images.length) console.warn(`[catalog] Product ${p.id} ("${p.name}") has no images — cards and gallery will be blank.`);
+    if (!(Number(p.price) > 0)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a non-positive price (${p.price}).`);
+    if (p.mrp && p.mrp < p.price) console.warn(`[catalog] Product ${p.id} ("${p.name}") has MRP below price — the discount badge will be hidden.`);
+  });
+})();
