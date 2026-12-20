@@ -49,6 +49,11 @@ const rootEl = document.documentElement;
 
 function updateThemeIcons() {
   const dark = rootEl.getAttribute("data-theme") === "dark";
+  // Keep the mobile browser chrome in step with the page theme: the
+  // theme-color meta is static HTML (dark), so without this the address
+  // bar stays dark after switching to the light theme. Values match the
+  // --bg variables in css/style.css.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0a0a0a" : "#f6f6f4");
   document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
     // The label names the theme the button will switch TO, so a screen
     // reader user knows what the tap does (the old static "Toggle
