@@ -372,7 +372,14 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   // A popup blocker can make window.open return null (new tab blocked) —
   // fall back to a same-tab navigation so the order still goes through.
-  if (!window.open(url, "_blank")) window.location.href = url;
+  // Sever window.opener on the new tab (reverse-tabnabbing hardening, the
+  // same protection rel="noopener" gives the static WhatsApp links).
+  // Done via the returned handle rather than the "noopener" feature
+  // string, which makes window.open return null even on success and
+  // would break the popup-blocked detection above.
+  const win = window.open(url, "_blank");
+  if (win) win.opener = null;
+  else window.location.href = url;
 });
 
 renderCart();
