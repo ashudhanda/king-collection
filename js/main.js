@@ -197,8 +197,12 @@ document.addEventListener("keydown", (e) => {
 // only lands focus once, it doesn't keep it there.
 cartDrawer.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
+  // Visibility via getClientRects, not offsetParent: offsetParent is null
+  // for fixed-position elements (and, in some browsers, their children),
+  // and the drawer is position:fixed — that would empty this list and let
+  // Tab escape the modal entirely.
   const items = [...cartDrawer.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])')]
-    .filter((el) => !el.disabled && el.offsetParent !== null);
+    .filter((el) => !el.disabled && el.getClientRects().length > 0);
   if (!items.length) return;
   const first = items[0];
   const last = items[items.length - 1];
