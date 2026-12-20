@@ -15,4 +15,13 @@
 let savedTheme = null;
 try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
 document.documentElement.setAttribute('data-theme', savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark');
-function imgFail(el){ el.style.display='none'; var w = el.closest('.ph-wrap'); if (w) w.classList.add('ph'); }
+// Hide the broken image and mark its frame as a labelled placeholder.
+// The closest() guard matters: imgFail runs from inline onerror handlers,
+// so if it threw (very old engine without Element.closest, or a detached
+// node), the broken-image icon would stay and every later image error on
+// the page would throw too.
+function imgFail(el) {
+  el.style.display = 'none';
+  var w = el.closest ? el.closest('.ph-wrap') : null;
+  if (w) w.classList.add('ph');
+}
