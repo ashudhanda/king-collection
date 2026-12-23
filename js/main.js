@@ -32,7 +32,11 @@ const fmt = (n) => {
   const v = Number(n);
   return "\u20b9" + (Number.isFinite(v) ? v : 0).toLocaleString("en-IN");
 };
-const imgSrc = (name) => `images/products/${name}.jpg`;
+// Image names come from the hand-edited catalog: a space or # in a filename
+// ("my tee #1") would truncate the URL at the fragment and 404. Encode each
+// path segment (keeping any subdir slash) instead of interpolating raw.
+const imgSrc = (name) =>
+  "images/products/" + String(name).split("/").map(encodeURIComponent).join("/") + ".jpg";
 // Product names/tags/sizes are owner-edited in products.js and interpolated
 // into innerHTML + attributes below: a quote or < in a name (e.g. a tee
 // called 'Men\'s "Vintage" Tee') would break the alt attribute or inject
@@ -395,7 +399,7 @@ function productCard(p) {
   // discount exists.
   const hasDiscount = p.mrp > p.price;
   return `
-  <a class="card" href="product.html?id=${p.id}" data-images="${esc(p.images.join(','))}">
+  <a class="card" href="product.html?id=${p.id}" data-images="${esc(JSON.stringify(p.images))}">
     <div class="card-img ph-wrap" data-label="${esc(p.images[0])}.jpg">
       <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">
       <span class="tag">${esc(p.tag)}</span>
@@ -417,7 +421,13 @@ function attachCardCycler(scope) {
     const img = card.querySelector(".card-img img");
     const wrap = card.querySelector(".card-img");
     if (!img || !wrap) return;
-    const names = card.dataset.images.split(",");
+    // JSON, not comma-joined: a comma in an image filename would split
+    // into two bogus names and the cycler would request files that don't
+    // exist. (Fallback split keeps any hand-written card working.)
+    let names;
+    try { names = JSON.parse(card.dataset.images); } catch (e) { names = card.dataset.images.split(","); }
+    if (!Array.isArray(names)) return;
+    names = names.filter((n) => typeof n === "string" && n);
     if (names.length < 2) return;
     let i = 0;
     let timer = null;
