@@ -26,7 +26,20 @@ function safeReplaceState(url) {
 
 // Declared up here (not in the animations block below) because setMain in
 // the product-page section runs before that block and needs it too.
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// matchMedia is guarded (very old engines / embedded webviews may lack
+// it, and an unguarded call here would kill the whole script), the
+// addListener fallback covers Safari < 14, and the value stays live:
+// turning reduced motion on mid-session stops the card cycler and the
+// gallery zoom on their next use instead of needing a reload.
+const motionMQ = typeof window.matchMedia === "function"
+  ? window.matchMedia("(prefers-reduced-motion: reduce)")
+  : null;
+let reduceMotion = !!(motionMQ && motionMQ.matches);
+if (motionMQ) {
+  const onMotionChange = () => { reduceMotion = motionMQ.matches; };
+  if (motionMQ.addEventListener) motionMQ.addEventListener("change", onMotionChange);
+  else if (motionMQ.addListener) motionMQ.addListener(onMotionChange);
+}
 
 const fmt = (n) => {
   const v = Number(n);
@@ -108,8 +121,10 @@ if (burger && mobileMenu) {
   // path above never runs — body overflow stays "hidden" and the page
   // can't scroll. Close it for real when the desktop breakpoint is crossed
   // (unless the cart drawer is open, which owns the scroll lock then).
-  const desktopMQ = window.matchMedia("(min-width: 961px)");
-  desktopMQ.addEventListener("change", () => {
+  const desktopMQ = typeof window.matchMedia === "function"
+    ? window.matchMedia("(min-width: 961px)")
+    : null;
+  const onDesktop = () => {
     if (!desktopMQ.matches) return;
     mobileMenu.classList.remove("open");
     burger.classList.remove("open");
@@ -117,7 +132,11 @@ if (burger && mobileMenu) {
     if (!document.getElementById("cartDrawer")?.classList.contains("open")) {
       document.body.style.overflow = "";
     }
-  });
+  };
+  // Safari < 14 has addListener but no addEventListener on MediaQueryList;
+  // calling the missing method would throw and kill the rest of main.js.
+  if (desktopMQ?.addEventListener) desktopMQ.addEventListener("change", onDesktop);
+  else if (desktopMQ?.addListener) desktopMQ.addListener(onDesktop);
 }
 
 /* ==================== CART DRAWER (injected) ==================== */
