@@ -306,6 +306,12 @@ function renderCart() {
   // that nothing will happen. Disable it until something is in the cart.
   if (checkoutBtn) checkoutBtn.disabled = !cart.length;
   const count = cart.reduce((s, c) => s + c.qty, 0);
+  // The button's aria-label overrides its contents, so the badge count
+  // inside it is never announced — put the count in the label itself.
+  const cartBtn = document.getElementById("cartBtn");
+  if (cartBtn) {
+    cartBtn.setAttribute("aria-label", count ? `Open cart, ${count} item${count === 1 ? "" : "s"}` : "Open cart");
+  }
   if (countEl) {
     countEl.textContent = count;
     // A "0" badge is noise — hide it until something is actually in the cart.
