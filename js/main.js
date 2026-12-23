@@ -443,25 +443,35 @@ function attachCardCycler(scope) {
       wrap.dataset.label = names[i] + ".jpg";
       img.src = imgSrc(names[i]);
     };
-    card.addEventListener("mouseenter", () => {
+    // Hover and keyboard focus are tracked separately: a card focused
+    // with Tab should cycle just like a hovered one (keyboard users never
+    // saw the other angles), and leaving with the mouse while the card
+    // still has focus (or vice versa) must not stop the cycle early.
+    let hovering = false;
+    let focused = false;
+    const start = () => {
       // The hero/gallery/scroll-reveal animations all honour reduced
-      // motion; the hover cycler swapping the photo every second is the
-      // same kind of motion, so it stays off (and skips the preloads).
-      if (reduceMotion) return;
+      // motion; the cycler swapping the photo every second is the same
+      // kind of motion, so it stays off (and skips the preloads).
+      if (reduceMotion || timer) return;
       // Baaki images preload, taki swap smooth ho — once per card, not on
       // every hover.
       if (!card.dataset.preloaded) {
         names.forEach((nm) => { const pre = new Image(); pre.src = imgSrc(nm); });
         card.dataset.preloaded = "1";
       }
-      clearInterval(timer);
       timer = setInterval(() => show((i + 1) % names.length), 1000);
-    });
-    card.addEventListener("mouseleave", () => {
+    };
+    const stopIfIdle = () => {
+      if (hovering || focused) return;
       clearInterval(timer);
       timer = null;
       show(0);
-    });
+    };
+    card.addEventListener("mouseenter", () => { hovering = true; start(); });
+    card.addEventListener("mouseleave", () => { hovering = false; stopIfIdle(); });
+    card.addEventListener("focusin", () => { focused = true; start(); });
+    card.addEventListener("focusout", () => { focused = false; stopIfIdle(); });
   });
 }
 
