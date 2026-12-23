@@ -119,6 +119,7 @@ const PRODUCTS = [
 // time the page loads, instead of surfacing as a broken shop later.
 (function validateCatalog() {
   const seen = new Set();
+  const hasDupes = (arr) => Array.isArray(arr) && new Set(arr).size !== arr.length;
   PRODUCTS.forEach((p) => {
     if (seen.has(p.id)) console.warn(`[catalog] Duplicate product id ${p.id} ("${p.name}") — ids must be unique.`);
     seen.add(p.id);
@@ -126,5 +127,13 @@ const PRODUCTS = [
     if (!Array.isArray(p.images) || !p.images.length) console.warn(`[catalog] Product ${p.id} ("${p.name}") has no images — cards and gallery will be blank.`);
     if (!(Number(p.price) > 0)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a non-positive price (${p.price}).`);
     if (p.mrp && p.mrp < p.price) console.warn(`[catalog] Product ${p.id} ("${p.name}") has MRP below price — the discount badge will be hidden.`);
+    // Duplicate sizes render two identical size buttons (both marked
+    // active at once); duplicate images make the card cycler and gallery
+    // show the same photo twice in a row. A blank name/category leaves an
+    // unnamed card that only ever appears under "All".
+    if (hasDupes(p.sizes)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has duplicate sizes — the size picker will show repeats.`);
+    if (hasDupes(p.images)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has duplicate images — the gallery will repeat a photo.`);
+    if (!p.name || !String(p.name).trim()) console.warn(`[catalog] Product ${p.id} has no name — its card and page will be blank.`);
+    if (!p.category || !String(p.category).trim()) console.warn(`[catalog] Product ${p.id} ("${p.name}") has no category — it will only show under "All".`);
   });
 })();
