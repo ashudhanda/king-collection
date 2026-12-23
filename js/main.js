@@ -183,7 +183,10 @@ document.getElementById("cartBtn")?.addEventListener("click", () => openCart(tru
 document.getElementById("cartClose").addEventListener("click", () => openCart(false));
 cartOverlay.addEventListener("click", () => openCart(false));
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
+  // Escape cancelling an IME composition (e.g. Hindi input in the
+  // newsletter field) is not a "close" gesture — don't close the cart or
+  // menu out from under the composition.
+  if (e.key !== "Escape" || e.isComposing) return;
   if (cartDrawer.classList.contains("open")) openCart(false);
   else if (burger && mobileMenu && mobileMenu.classList.contains("open")) {
     mobileMenu.classList.remove("open");
