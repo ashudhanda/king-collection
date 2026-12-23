@@ -81,8 +81,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 .logo span { color: var(--accent-ink); }
 /* The logo image used to carry this inline in every page's header/footer —
-   one rule here keeps the three pages in step. */
-.logo img { height: 32px; width: 32px; border-radius: 50%; vertical-align: -9px; margin-right: 8px; }
+   one rule here keeps the three pages in step. inline-block is load-bearing:
+   the global img { display: block } would stack the KING COLLECTION
+   wordmark under the logo image (overflowing the 64px nav) instead of
+   sitting beside it — the vertical-align only means anything inline. */
+.logo img { display: inline-block; height: 32px; width: 32px; border-radius: 50%; vertical-align: -9px; margin-right: 8px; }
 
 .nav-links { display: flex; gap: 30px; }
 .nav-links a {
