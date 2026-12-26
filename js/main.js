@@ -91,6 +91,18 @@ document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
 });
 updateThemeIcons();
 
+// The footer year is hardcoded in all three pages, so it would sit at the
+// launch year forever. Rewrite it to the current year (the hardcoded
+// value stays as the no-JS fallback, and Math.max keeps a wrong device
+// clock from ever moving it backwards).
+const footNote = document.querySelector(".foot-note span");
+if (footNote) {
+  footNote.textContent = footNote.textContent.replace(
+    /©\s*\d{4}/,
+    "© " + Math.max(2026, new Date().getFullYear())
+  );
+}
+
 /* ==================== MOBILE MENU ==================== */
 const burger = document.getElementById("burger");
 const mobileMenu = document.getElementById("mobileMenu");
