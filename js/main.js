@@ -218,6 +218,25 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Back/forward cache restore: the page comes back exactly as it was left,
+// so navigating away with the cart (or the fullscreen menu) open and then
+// hitting Back resurrects it open with the body scroll still locked —
+// looking like the site froze. Start a restored page closed instead.
+// Classes are removed directly rather than via openCart(false), which
+// would also move focus to the cart button on a page the user just
+// navigated back to.
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  cartDrawer.classList.remove("open");
+  cartOverlay.classList.remove("open");
+  if (burger && mobileMenu) {
+    mobileMenu.classList.remove("open");
+    burger.classList.remove("open");
+    setBurgerState(false);
+  }
+  document.body.style.overflow = "";
+});
+
 // The drawer is modal (aria-modal="true"), so Tab must cycle inside it
 // instead of wandering to the page behind — openCart's focus move alone
 // only lands focus once, it doesn't keep it there.
