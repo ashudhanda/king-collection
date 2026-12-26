@@ -503,11 +503,14 @@ function productCard(p) {
   // badge would be wrong, so render the MRP and badge only when a real
   // discount exists.
   const hasDiscount = p.mrp > p.price;
+  // A product with no tag (or a blank one) still got the gold badge pill,
+  // just empty — render it only when there is text to put in it.
+  const tag = typeof p.tag === "string" ? p.tag.trim() : "";
   return `
   <a class="card" href="product.html?id=${p.id}" data-images="${esc(JSON.stringify(p.images))}">
     <div class="card-img ph-wrap" data-label="${esc(p.images[0])}.jpg">
       <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">
-      <span class="tag">${esc(p.tag)}</span>
+      ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
     </div>
     <div class="card-info">
       <h4>${esc(p.name)}</h4>
