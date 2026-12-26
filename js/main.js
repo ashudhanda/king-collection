@@ -242,6 +242,11 @@ cartDrawer.addEventListener("keydown", (e) => {
 });
 
 /* ==================== CART LOGIC ==================== */
+// Nothing capped quantity: a hand-edited stored qty (or a stuck finger on
+// +) could put thousands of one size in the cart, and that number went
+// straight into the badge, the total and the WhatsApp order. 99 of one
+// size is already far past any real order for this shop.
+const MAX_QTY = 99;
 let cart = [];
 try {
   const stored = JSON.parse(localStorage.getItem("kingcollection_cart") || "[]");
@@ -269,8 +274,8 @@ try {
     const p = PRODUCTS.find((x) => x.id === c.id);
     if (!p || !p.sizes.includes(c.size)) continue;
     const existing = cleaned.find((x) => x.id === c.id && x.size === c.size);
-    if (existing) existing.qty += c.qty;
-    else cleaned.push({ ...c });
+    if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + c.qty);
+    else cleaned.push({ ...c, qty: Math.min(MAX_QTY, c.qty) });
   }
   if (JSON.stringify(cleaned) !== JSON.stringify(cart)) {
     cart = cleaned;
@@ -290,7 +295,7 @@ function addToCart(id, size) {
   const p = PRODUCTS.find((x) => x.id === id);
   if (!p || !p.sizes.includes(size)) return;
   const found = cart.find((c) => c.id === id && c.size === size);
-  if (found) found.qty += 1;
+  if (found) found.qty = Math.min(MAX_QTY, found.qty + 1);
   else cart.push({ id, size, qty: 1 });
   saveCart();
   openCart(true);
@@ -378,7 +383,7 @@ function renderCart() {
       const i = +b.dataset.i;
       const item = cart[i];
       if (!item) return; // Stale button after the row was already removed.
-      item.qty += +b.dataset.qty;
+      item.qty = Math.min(MAX_QTY, item.qty + +b.dataset.qty);
       if (item.qty <= 0) cart.splice(i, 1);
       saveCart();
     })
