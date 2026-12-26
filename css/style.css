@@ -11,6 +11,9 @@
 }
 
 html[data-theme="dark"] {
+  /* Scrollbars and form controls follow the theme instead of staying
+     light-grey on the dark pages. */
+  color-scheme: dark;
   --bg: #0a0a0a;
   --surface: #141414;
   --surface2: #1e1e1e;
@@ -25,6 +28,7 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="light"] {
+  color-scheme: light;
   --bg: #f6f6f4;
   --surface: #ffffff;
   --surface2: #ebebe8;
@@ -550,6 +554,27 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .section { padding: 24px 0; }
   .h-scroll { overflow: visible; flex-wrap: wrap; }
   .card, .feature, .cat, .banner, .cart-item { break-inside: avoid; }
+}
+
+/* ---------- FORCED COLORS (Windows High Contrast) ---------- */
+/* In forced-colors mode the theme backgrounds are replaced by system
+   colours, so anything identified only by a background fill — the active
+   filter/size button, the tag badge, the cart count — becomes
+   indistinguishable, and borderless buttons lose their edges entirely.
+   Give controls a ButtonText edge and mark the active/selected ones with
+   Highlight so the state survives. */
+@media (forced-colors: active) {
+  .btn, .filter-btn, .size-btn, .icon-btn, .thumb, .qty-btn, .card, .feature {
+    border: 1px solid ButtonText;
+  }
+  .btn-accent, .btn-wa, .filter-btn.active, .size-btn.active, .tag, .cart-count {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .thumb.active { border: 2px solid Highlight; }
+  .nav-burger span { background: ButtonText; }
+  :focus-visible { outline-color: Highlight; }
 }
 
 /* ---------- REDUCED MOTION ---------- */
