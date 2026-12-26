@@ -523,6 +523,35 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   .mobile-menu { display: none; }
 }
 
+/* ---------- PRINT ---------- */
+/* Printing a product or shop page used to produce the dark theme on
+   white paper (near-white text, mostly invisible once the browser drops
+   backgrounds) plus the fixed nav, WhatsApp float and cart drawer
+   stamped over the content. Print the content only, in ink-friendly
+   colours, whichever theme is on screen. */
+@media print {
+  html[data-theme="dark"], html[data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface2: #ffffff;
+    --text: #000000;
+    --muted: #333333;
+    --border: #bbbbbb;
+    --accent-ink: #000000;
+    --card-img-bg: #ffffff;
+    --shadow: none;
+  }
+  .nav, .mobile-menu, .marquee, .wa-float, .cart-drawer, .cart-overlay,
+  .sticky-bar, .filters, .news-form, .socials, .thumbs, .p-actions {
+    display: none !important;
+  }
+  body { background: #ffffff; color: #000000; }
+  .hero { min-height: auto; padding-top: 24px; }
+  .section { padding: 24px 0; }
+  .h-scroll { overflow: visible; flex-wrap: wrap; }
+  .card, .feature, .cat, .banner, .cart-item { break-inside: avoid; }
+}
+
 /* ---------- REDUCED MOTION ---------- */
 @media (prefers-reduced-motion: reduce) {
   /* The 0.01ms rule below would still run the marquee once — a jump to
