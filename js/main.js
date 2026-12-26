@@ -444,6 +444,47 @@ document.getElementById("checkoutBtn").addEventListener("click", () => {
 
 renderCart();
 
+// Another tab of the shop shares the same localStorage: toggling the
+// theme or editing the cart there left this tab showing the old theme
+// and a stale cart (whose next save would silently overwrite the other
+// tab's changes). The storage event only fires in the *other* tabs, so
+// this never echoes our own writes back at us.
+window.addEventListener("storage", (e) => {
+  if (e.key === "theme" || e.key === null) {
+    // A cleared key (or a full clear()) means no saved choice — boot.js
+    // defaults that to dark, so match it. Anything else hand-edited is
+    // ignored rather than set as a theme with no CSS rules.
+    if (e.key === null || e.newValue === null) {
+      rootEl.setAttribute("data-theme", "dark");
+      updateThemeIcons();
+    } else if (e.newValue === "light" || e.newValue === "dark") {
+      rootEl.setAttribute("data-theme", e.newValue);
+      updateThemeIcons();
+    }
+  }
+  if (e.key === "kingcollection_cart" || e.key === null) {
+    // Same cleaning as the initial load: only real products in sizes they
+    // come in, duplicates merged, quantity capped. A corrupt value from
+    // the other tab empties the cart instead of crashing this one.
+    let next = [];
+    try {
+      const stored = JSON.parse(e.newValue || "[]");
+      if (Array.isArray(stored)) {
+        for (const c of stored) {
+          if (!c || typeof c !== "object") continue;
+          const p = PRODUCTS.find((x) => x.id === +c.id);
+          if (!p || !p.sizes.includes(c.size) || !(+c.qty > 0)) continue;
+          const existing = next.find((x) => x.id === p.id && x.size === c.size);
+          if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + Math.floor(+c.qty));
+          else next.push({ id: p.id, size: c.size, qty: Math.min(MAX_QTY, Math.floor(+c.qty)) });
+        }
+      }
+    } catch (err) { next = []; }
+    cart = next;
+    renderCart();
+  }
+});
+
 /* ==================== PRODUCT CARD ==================== */
 function productCard(p) {
   // No MRP (or price >= MRP) means no discount: a struck-through ₹0 / "0% off"
