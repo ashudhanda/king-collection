@@ -120,6 +120,9 @@ const PRODUCTS = [
 (function validateCatalog() {
   const seen = new Set();
   const hasDupes = (arr) => Array.isArray(arr) && new Set(arr).size !== arr.length;
+  // Must stay in step with the data-filter buttons in shop.html.
+  const knownCats = ["tshirts", "shirts", "bottoms", "hoodies", "footwear"];
+  const hasBlank = (arr) => Array.isArray(arr) && arr.some((v) => typeof v !== "string" || !v.trim());
   PRODUCTS.forEach((p) => {
     if (seen.has(p.id)) console.warn(`[catalog] Duplicate product id ${p.id} ("${p.name}") — ids must be unique.`);
     seen.add(p.id);
@@ -135,5 +138,13 @@ const PRODUCTS = [
     if (hasDupes(p.images)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has duplicate images — the gallery will repeat a photo.`);
     if (!p.name || !String(p.name).trim()) console.warn(`[catalog] Product ${p.id} has no name — its card and page will be blank.`);
     if (!p.category || !String(p.category).trim()) console.warn(`[catalog] Product ${p.id} ("${p.name}") has no category — it will only show under "All".`);
+    // A typo'd category ("tshirt") is not blank, so it slipped past the
+    // check above and the product quietly vanished from its shelf.
+    else if (!knownCats.includes(p.category)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has unknown category "${p.category}" — it will only show under "All".`);
+    // Blank entries render as an empty size button / a request for
+    // ".jpg"; a fractional or missing id breaks the ?id= product link.
+    if (hasBlank(p.sizes)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a blank size — the size picker will show an empty button.`);
+    if (hasBlank(p.images)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a blank image name — that gallery view will be a placeholder.`);
+    if (!Number.isInteger(p.id) || p.id <= 0) console.warn(`[catalog] Product "${p.name}" has a non-integer id (${p.id}) — its product link and cart identity will break.`);
   });
 })();
