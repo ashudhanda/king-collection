@@ -753,7 +753,11 @@ if (productPage) {
     if (!reduceMotion && window.gsap) gsap.fromTo(mainImg, { opacity: 0.4, scale: 1.03 }, { opacity: 1, scale: 1, duration: 0.4 });
   }
 
-  thumbs.innerHTML = p.images
+  // Drop blank/non-string entries before building the gallery: an empty
+  // list used to call setMain(undefined) and request "undefined.jpg",
+  // leaving the static product-1 photo on screen for a different product.
+  const galleryImages = Array.isArray(p.images) ? p.images.filter((n) => typeof n === "string" && n.trim()) : [];
+  thumbs.innerHTML = galleryImages
     .map(
       (name, i) => `
     <button class="thumb ph-wrap${i === 0 ? " active" : ""}" data-name="${esc(name)}" data-label="${esc(name)}" aria-label="View ${esc(viewLabel(name))} image" aria-current="${i === 0 ? "true" : "false"}">
@@ -773,7 +777,14 @@ if (productPage) {
       setMain(t.dataset.name);
     })
   );
-  setMain(p.images[0]); // Also sets the alt text (product + view), replacing the generic "Product image".
+  if (galleryImages.length) {
+    setMain(galleryImages[0]); // Also sets the alt text (product + view), replacing the generic "Product image".
+  } else {
+    mainImg.style.display = "none";
+    mainImg.alt = p.name;
+    mainWrap.dataset.label = p.name;
+    mainWrap.classList.add("ph");
+  }
 
   // Sizes
   const sizesEl = document.getElementById("sizes");
