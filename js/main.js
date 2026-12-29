@@ -389,10 +389,13 @@ function renderCart() {
       const p = PRODUCTS.find((x) => x.id === c.id);
       if (!p) return "";
       total += p.price * c.qty;
+      // A catalog entry with no usable image used to request
+      // "undefined.jpg" here; show the labelled placeholder instead.
+      const firstImage = Array.isArray(p.images) ? p.images.find((n) => typeof n === "string" && n.trim()) : null;
       return `
       <div class="cart-item">
-        <div class="ci-img ph-wrap" data-label="${esc(p.name)}">
-          <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" onerror="imgFail(this)">
+        <div class="ci-img ph-wrap${firstImage ? "" : " ph"}" data-label="${esc(p.name)}">
+          ${firstImage ? `<img src="${imgSrc(firstImage)}" alt="${esc(p.name)}" onerror="imgFail(this)">` : ""}
         </div>
         <div>
           <h4>${esc(p.name)}</h4>
@@ -506,10 +509,14 @@ function productCard(p) {
   // A product with no tag (or a blank one) still got the gold badge pill,
   // just empty — render it only when there is text to put in it.
   const tag = typeof p.tag === "string" ? p.tag.trim() : "";
+  // Same empty-images guard as the cart row: no usable filename means a
+  // labelled placeholder, not a request for "undefined.jpg".
+  const images = Array.isArray(p.images) ? p.images.filter((n) => typeof n === "string" && n.trim()) : [];
+  const firstImage = images[0] || null;
   return `
-  <a class="card" href="product.html?id=${p.id}" data-images="${esc(JSON.stringify(p.images))}">
-    <div class="card-img ph-wrap" data-label="${esc(p.images[0])}.jpg">
-      <img src="${imgSrc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">
+  <a class="card" href="product.html?id=${p.id}" data-images="${esc(JSON.stringify(images))}">
+    <div class="card-img ph-wrap${firstImage ? "" : " ph"}" data-label="${firstImage ? esc(firstImage) + ".jpg" : esc(p.name)}">
+      ${firstImage ? `<img src="${imgSrc(firstImage)}" alt="${esc(p.name)}" loading="lazy" onerror="imgFail(this)">` : ""}
       ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
     </div>
     <div class="card-info">
