@@ -22,7 +22,7 @@
 <body>
 
   <header class="nav">
-    <button class="nav-burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <button type="button" class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
     <a href="index.html" class="logo"><img src="images/logo.png" alt="" onerror="this.style.display='none'">KING <span>COLLECTION</span></a>
     <ul class="nav-links">
       <li><a href="index.html">Home</a></li>
@@ -31,8 +31,8 @@
       <li><a href="index.html#about">About</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme"><span class="t-icon">☀️</span></button>
-      <button class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">🛍<span class="cart-count" id="cartCount">0</span></button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme"><span class="t-icon">☀️</span></button>
+      <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">🛍<span class="cart-count" id="cartCount">0</span></button>
     </div>
   </header>
 
@@ -50,12 +50,12 @@
     </div>
 
     <div class="filters" id="filters" role="group" aria-label="Filter products by category">
-      <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
-      <button class="filter-btn" data-filter="tshirts" aria-pressed="false">T-Shirts</button>
-      <button class="filter-btn" data-filter="shirts" aria-pressed="false">Shirts</button>
-      <button class="filter-btn" data-filter="bottoms" aria-pressed="false">Bottoms</button>
-      <button class="filter-btn" data-filter="hoodies" aria-pressed="false">Hoodies</button>
-      <button class="filter-btn" data-filter="footwear" aria-pressed="false">Footwear</button>
+      <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-btn" data-filter="tshirts" aria-pressed="false">T-Shirts</button>
+      <button type="button" class="filter-btn" data-filter="shirts" aria-pressed="false">Shirts</button>
+      <button type="button" class="filter-btn" data-filter="bottoms" aria-pressed="false">Bottoms</button>
+      <button type="button" class="filter-btn" data-filter="hoodies" aria-pressed="false">Hoodies</button>
+      <button type="button" class="filter-btn" data-filter="footwear" aria-pressed="false">Footwear</button>
     </div>
 
     <div class="grid" id="shopGrid"><noscript><p class="cart-empty">Please enable JavaScript to browse the collection.</p></noscript></div>
