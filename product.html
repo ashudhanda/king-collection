@@ -22,7 +22,7 @@
 <body>
 
   <header class="nav">
-    <button class="nav-burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <button type="button" class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
     <a href="index.html" class="logo"><img src="images/logo.png" alt="" onerror="this.style.display='none'">KING <span>COLLECTION</span></a>
     <ul class="nav-links">
       <li><a href="index.html">Home</a></li>
@@ -31,8 +31,8 @@
       <li><a href="index.html#about">About</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme"><span class="t-icon">☀️</span></button>
-      <button class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">🛍<span class="cart-count" id="cartCount">0</span></button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme"><span class="t-icon">☀️</span></button>
+      <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">🛍<span class="cart-count" id="cartCount">0</span></button>
     </div>
   </header>
 
@@ -67,10 +67,10 @@
         <p class="label">Select Size</p>
         <div class="sizes" id="sizes"></div>
         <div class="p-actions">
-          <button class="btn btn-accent" id="addBtn">Add to Cart</button>
+          <button type="button" class="btn btn-accent" id="addBtn">Add to Cart</button>
           <!-- Real wa.me href as the no-JS fallback (main.js rewrites it with the
                product + selected size); a bare "#" opened a blank tab. -->
-          <a class="btn btn-wa" id="waBtn" href="https://wa.me/919814137851" target="_blank" rel="noopener">Order on WhatsApp</a>
+          <a class="btn btn-wa" id="waBtn" href="https://wa.me/919814137851" target="_blank" rel="noopener" aria-label="Order on WhatsApp (opens in new tab)">Order on WhatsApp</a>
         </div>
         <div class="accordions">
           <details class="acc" open>
@@ -100,7 +100,7 @@
   <!-- Mobile sticky buy bar -->
   <div class="sticky-bar" id="stickyBar">
     <div class="sticky-price"><span class="price" id="sPrice"></span><s class="mrp" id="sMrp"></s></div>
-    <button class="btn btn-accent" id="stickyAdd">Add to Cart</button>
+    <button type="button" class="btn btn-accent" id="stickyAdd">Add to Cart</button>
   </div>
 
   <footer class="footer">
