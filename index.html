@@ -22,7 +22,7 @@
 <body>
 
   <header class="nav">
-    <button class="nav-burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <button type="button" class="nav-burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
     <a href="index.html" class="logo"><img src="images/logo.png" alt="" onerror="this.style.display='none'">KING <span>COLLECTION</span></a>
     <ul class="nav-links">
       <li><a href="index.html" aria-current="page">Home</a></li>
@@ -31,8 +31,8 @@
       <li><a href="#about">About</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme"><span class="t-icon">☀️</span></button>
-      <button class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">🛍<span class="cart-count" id="cartCount">0</span></button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme"><span class="t-icon">☀️</span></button>
+      <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">🛍<span class="cart-count" id="cartCount">0</span></button>
     </div>
   </header>
 
