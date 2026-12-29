@@ -702,7 +702,8 @@ if (productPage) {
   if (rawId !== null && !found) {
     safeReplaceState(`${location.pathname}?id=${p.id}`);
   }
-  let selectedSize = p.sizes[1] || p.sizes[0];
+  const sizeOptions = Array.isArray(p.sizes) ? p.sizes.filter((s) => typeof s === "string" && s.trim()) : [];
+  let selectedSize = sizeOptions[1] || sizeOptions[0];
 
   document.title = `${p.name} — KING COLLECTION`;
   document.getElementById("crumbName").textContent = p.name;
@@ -792,14 +793,14 @@ if (productPage) {
   // they are one "pick a size" choice — group them and mark the pressed one.
   sizesEl.setAttribute("role", "group");
   sizesEl.setAttribute("aria-label", "Select size");
-  sizesEl.innerHTML = p.sizes
+  sizesEl.innerHTML = sizeOptions
     .map((s) => `<button class="size-btn${s === selectedSize ? " active" : ""}" data-size="${esc(s)}" aria-pressed="${s === selectedSize}">${esc(s)}</button>`)
     .join("");
   const waBtn = document.getElementById("waBtn");
   const updateWaBtn = () =>
     (waBtn.href =
       `https://wa.me/${WHATSAPP_NUMBER}?text=` +
-      encodeURIComponent(`Hi King Collection! I want to order: ${p.name} (Size ${selectedSize}) — ${fmt(p.price)}`));
+      encodeURIComponent(`Hi King Collection! I want to order: ${p.name}${selectedSize ? ` (Size ${selectedSize})` : ""} — ${fmt(p.price)}`));
   sizesEl.querySelectorAll(".size-btn").forEach((b) =>
     b.addEventListener("click", () => {
       sizesEl.querySelectorAll(".size-btn").forEach((x) => {
@@ -813,9 +814,14 @@ if (productPage) {
     })
   );
 
-  // Actions
-  document.getElementById("addBtn").addEventListener("click", () => addToCart(p.id, selectedSize));
-  document.getElementById("stickyAdd").addEventListener("click", () => addToCart(p.id, selectedSize));
+  // Actions — with no sizes to pick, Add to Cart can only ever be
+  // rejected by addToCart, so disable both buttons instead of leaving
+  // a tap that silently does nothing (WhatsApp ordering still works).
+  const addBtn = document.getElementById("addBtn");
+  const stickyAdd = document.getElementById("stickyAdd");
+  if (!sizeOptions.length) { addBtn.disabled = true; stickyAdd.disabled = true; }
+  addBtn.addEventListener("click", () => addToCart(p.id, selectedSize));
+  stickyAdd.addEventListener("click", () => addToCart(p.id, selectedSize));
   updateWaBtn();
 
   // Related products: same category first (a tee page used to suggest
