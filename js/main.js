@@ -193,6 +193,10 @@ document.getElementById("cartCount")?.setAttribute("aria-live", "polite");
 // who added from a product page lose their place on close.
 let cartOpener = null;
 function openCart(open) {
+  const wasOpen = cartDrawer.classList.contains("open");
+  // Closing an already-closed cart (stale handler, double Escape) must not
+  // steal focus back to the opener for a drawer that never opened.
+  if (!open && !wasOpen) return;
   cartDrawer.classList.toggle("open", open);
   cartOverlay.classList.toggle("open", open);
   // The cart button sits in the nav above the fullscreen mobile menu, so
@@ -202,7 +206,10 @@ function openCart(open) {
   // Keyboard users: move focus into the drawer when it opens (so Tab stays
   // in the cart) and back to the opener when it closes.
   if (open) {
-    cartOpener = document.activeElement;
+    // Only the first open records the opener: Add to Cart re-opens an
+    // already-open drawer with focus on the close button inside it, and
+    // recording that would send focus into the hidden drawer on close.
+    if (!wasOpen) cartOpener = document.activeElement;
     document.getElementById("cartClose").focus();
   } else if (cartOpener && cartOpener !== document.body && cartOpener.isConnected) {
     cartOpener.focus();
