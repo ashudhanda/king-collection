@@ -577,7 +577,14 @@ function attachCardCycler(scope) {
         names.forEach((nm) => { const pre = new Image(); pre.src = imgSrc(nm); });
         card.dataset.preloaded = "1";
       }
-      timer = setInterval(() => show((i + 1) % names.length), 1000);
+      timer = setInterval(() => {
+        // Reduced motion can be switched on mid-hover: start() only checks
+        // it when the cycle begins, so without this the photos kept
+        // swapping every second for a user who just asked for stillness.
+        // Stop and settle back on the first image.
+        if (reduceMotion) { clearInterval(timer); timer = null; show(0); return; }
+        show((i + 1) % names.length);
+      }, 1000);
     };
     const stopIfIdle = () => {
       if (hovering || focused) return;
