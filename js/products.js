@@ -118,7 +118,11 @@ const PRODUCTS = [
 // renders as ₹0. Warn in the console so a bad edit is obvious the first
 // time the page loads, instead of surfacing as a broken shop later.
 (function validateCatalog() {
+  // An empty catalog renders blank shelves and crashes the product page
+  // (PRODUCTS[0] is undefined) — say so plainly instead.
+  if (!PRODUCTS.length) console.warn("[catalog] PRODUCTS is empty — every shelf will be blank and the product page will break.");
   const seen = new Set();
+  const seenNames = new Set();
   const hasDupes = (arr) => Array.isArray(arr) && new Set(arr).size !== arr.length;
   // Must stay in step with the data-filter buttons in shop.html.
   const knownCats = ["tshirts", "shirts", "bottoms", "hoodies", "footwear"];
@@ -146,5 +150,27 @@ const PRODUCTS = [
     if (hasBlank(p.sizes)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a blank size — the size picker will show an empty button.`);
     if (hasBlank(p.images)) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a blank image name — that gallery view will be a placeholder.`);
     if (!Number.isInteger(p.id) || p.id <= 0) console.warn(`[catalog] Product "${p.name}" has a non-integer id (${p.id}) — its product link and cart identity will break.`);
+    // Two products with one name are indistinguishable in the cart and in
+    // the WhatsApp order (same line, different size/price); a blank desc
+    // leaves an empty paragraph under the price on the product page.
+    const nameKey = String(p.name || "").trim().toLowerCase();
+    if (nameKey && seenNames.has(nameKey)) console.warn(`[catalog] Duplicate product name "${p.name}" — cart and WhatsApp order lines will be indistinguishable.`);
+    if (nameKey) seenNames.add(nameKey);
+    if (!p.desc || !String(p.desc).trim()) console.warn(`[catalog] Product ${p.id} ("${p.name}") has no description — its product page will show a blank paragraph.`);
+    // The card badge trims the tag for display, but the ?tag= shelf match
+    // is exact — a padded tag (" New Drop ") shows on the card yet its
+    // shelf link matches nothing and the param gets dropped.
+    if (typeof p.tag === "string" && p.tag !== p.tag.trim()) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a padded tag "${p.tag}" — the ?tag= shelf link will not match it.`);
+    // A padded size renders a padded button and goes into the WhatsApp
+    // order as-is ("Size  M "); image names are trimmed by main.js, sizes
+    // are matched exactly against the cart, so they are not.
+    if (Array.isArray(p.sizes) && p.sizes.some((v) => typeof v === "string" && v !== v.trim())) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a padded size — remove the stray spaces.`);
+    // Image entries are bare names: main.js appends .jpg itself, so an
+    // entry already ending in .jpg requests "1-front.jpg.jpg".
+    if (Array.isArray(p.images) && p.images.some((v) => typeof v === "string" && /\.(jpe?g|png|webp)$/i.test(v.trim()))) console.warn(`[catalog] Product ${p.id} ("${p.name}") has an image name with a file extension — entries are bare names, .jpg is appended for you.`);
+    // Infinity passes a plain "> 0" price check (a hand-typed 1e999), then
+    // the discount maths prints 100% off; same for an infinite MRP.
+    if (!Number.isFinite(Number(p.price))) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a non-finite price (${p.price}).`);
+    if (p.mrp && !Number.isFinite(Number(p.mrp))) console.warn(`[catalog] Product ${p.id} ("${p.name}") has a non-finite MRP (${p.mrp}).`);
   });
 })();
