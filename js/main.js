@@ -285,9 +285,11 @@ try {
   // cart.find/reduce below, so only accept an array and drop the rest.
   // Entries are also sanitised: a hand-edited qty like "2" used to string-
   // concat on +1 ("21") and poison the total, so coerce + validate each.
+  // The floor check matters too: qty 0.5 passes a plain "> 0" test, then
+  // floors to a zero-quantity row that still renders and checks out as x0.
   cart = Array.isArray(stored)
     ? stored
-        .filter((c) => c && typeof c === "object" && Number.isFinite(+c.id) && typeof c.size === "string" && Number.isFinite(+c.qty) && +c.qty > 0)
+        .filter((c) => c && typeof c === "object" && Number.isFinite(+c.id) && typeof c.size === "string" && Number.isFinite(+c.qty) && Math.floor(+c.qty) >= 1)
         .map((c) => ({ id: +c.id, size: c.size, qty: Math.floor(+c.qty) }))
     : [];
   // A product removed from the catalog since the cart was saved would
@@ -488,7 +490,7 @@ window.addEventListener("storage", (e) => {
         for (const c of stored) {
           if (!c || typeof c !== "object") continue;
           const p = PRODUCTS.find((x) => x.id === +c.id);
-          if (!p || !p.sizes.includes(c.size) || !(+c.qty > 0)) continue;
+          if (!p || !p.sizes.includes(c.size) || !Number.isFinite(+c.qty) || Math.floor(+c.qty) < 1) continue;
           const existing = next.find((x) => x.id === p.id && x.size === c.size);
           if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + Math.floor(+c.qty));
           else next.push({ id: p.id, size: c.size, qty: Math.min(MAX_QTY, Math.floor(+c.qty)) });
