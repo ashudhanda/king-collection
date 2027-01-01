@@ -552,7 +552,20 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   body { background: #ffffff; color: #000000; }
   .hero { min-height: auto; padding-top: 24px; }
   .section { padding: 24px 0; }
-  .h-scroll { overflow: visible; flex-wrap: wrap; }
+  /* Scroll-reveal starts sections at opacity 0 until they scroll into
+     view — printing before scrolling to them produced blank gaps where
+     the category tiles and feature cards should be. */
+  .reveal { opacity: 1; transform: none; }
+  /* The featured/related rows are a horizontal grid on screen; in print
+     the single row ran off the page edge and the later cards were cut.
+     Flow them into wrapped rows instead. (flex-wrap did nothing here —
+     the row is display:grid, not flex.) */
+  .h-scroll {
+    overflow: visible;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
   .card, .feature, .cat, .banner, .cart-item { break-inside: avoid; }
 }
 
