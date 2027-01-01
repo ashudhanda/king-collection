@@ -50,6 +50,14 @@ const fmt = (n) => {
 // path segment (keeping any subdir slash) instead of interpolating raw.
 const imgSrc = (name) =>
   "images/products/" + String(name).split("/").map(encodeURIComponent).join("/") + ".jpg";
+// The usable image names for a product, trimmed: a hand-edited entry like
+// " 1-front " passed the blank check, then encoded its spaces into the
+// src (%201-front%20.jpg) and 404'd. Card, cart row and gallery all read
+// the catalog through here so they can't drift apart on this.
+const cleanImages = (p) =>
+  Array.isArray(p.images)
+    ? p.images.filter((n) => typeof n === "string" && n.trim()).map((n) => n.trim())
+    : [];
 // Product names/tags/sizes are owner-edited in products.js and interpolated
 // into innerHTML + attributes below: a quote or < in a name (e.g. a tee
 // called 'Men\'s "Vintage" Tee') would break the alt attribute or inject
@@ -400,7 +408,7 @@ function renderCart() {
       total += p.price * c.qty;
       // A catalog entry with no usable image used to request
       // "undefined.jpg" here; show the labelled placeholder instead.
-      const firstImage = Array.isArray(p.images) ? p.images.find((n) => typeof n === "string" && n.trim()) : null;
+      const firstImage = cleanImages(p)[0] || null;
       return `
       <div class="cart-item">
         <div class="ci-img ph-wrap${firstImage ? "" : " ph"}" data-label="${esc(p.name)}">
@@ -520,7 +528,7 @@ function productCard(p) {
   const tag = typeof p.tag === "string" ? p.tag.trim() : "";
   // Same empty-images guard as the cart row: no usable filename means a
   // labelled placeholder, not a request for "undefined.jpg".
-  const images = Array.isArray(p.images) ? p.images.filter((n) => typeof n === "string" && n.trim()) : [];
+  const images = cleanImages(p);
   const firstImage = images[0] || null;
   return `
   <a class="card" href="product.html?id=${p.id}" data-images="${esc(JSON.stringify(images))}">
@@ -773,7 +781,7 @@ if (productPage) {
   // Drop blank/non-string entries before building the gallery: an empty
   // list used to call setMain(undefined) and request "undefined.jpg",
   // leaving the static product-1 photo on screen for a different product.
-  const galleryImages = Array.isArray(p.images) ? p.images.filter((n) => typeof n === "string" && n.trim()) : [];
+  const galleryImages = cleanImages(p);
   thumbs.innerHTML = galleryImages
     .map(
       (name, i) => `
