@@ -14,7 +14,15 @@
 // CSS rules, leaving the page unstyled.
 let savedTheme = null;
 try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
-document.documentElement.setAttribute('data-theme', savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark');
+var bootTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+document.documentElement.setAttribute('data-theme', bootTheme);
+// The theme-color meta is static HTML (dark), so a saved light theme got
+// a dark browser address bar until main.js ran at the end of <body> — and
+// kept it if main.js ever failed to load. Sync it here, before first
+// paint; the values match the --bg variables in css/style.css and the
+// pair updateThemeIcons() in main.js toggles between.
+var themeMeta = document.querySelector('meta[name="theme-color"]');
+if (themeMeta) themeMeta.setAttribute('content', bootTheme === 'light' ? '#f6f6f4' : '#0a0a0a');
 // Hide the broken image and mark its frame as a labelled placeholder.
 // The closest() guard matters: imgFail runs from inline onerror handlers,
 // so if it threw (very old engine without Element.closest, or a detached
